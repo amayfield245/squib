@@ -37,6 +37,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       feeds: {
         Row: {
@@ -84,6 +85,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       articles: {
         Row: {
@@ -128,6 +130,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       highlights: {
         Row: {
@@ -160,6 +163,7 @@ export type Database = {
           colour?: string;
           created_at?: string;
         };
+        Relationships: [];
       };
       tags: {
         Row: {
@@ -177,6 +181,7 @@ export type Database = {
           name?: string;
           created_at?: string;
         };
+        Relationships: [];
       };
       article_tags: {
         Row: {
@@ -191,6 +196,7 @@ export type Database = {
           article_id?: string;
           tag_id?: string;
         };
+        Relationships: [];
       };
       highlight_tags: {
         Row: {
@@ -205,6 +211,7 @@ export type Database = {
           highlight_id?: string;
           tag_id?: string;
         };
+        Relationships: [];
       };
       article_notes: {
         Row: {
@@ -228,6 +235,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
     };
     Views: Record<string, never>;
