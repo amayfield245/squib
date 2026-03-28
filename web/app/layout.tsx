@@ -14,6 +14,9 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
     title: "Squib",
   },
+  icons: {
+    apple: "/icons/icon-192.png",
+  },
 };
 
 export const viewport: Viewport = {
