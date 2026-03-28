@@ -8,10 +8,21 @@ import { OpmlImport } from "@/components/feeds/opml-import";
 export default async function FeedsPage() {
   const supabase = await createClient();
 
-  const { data: folders } = await supabase
+  let { data: folders } = await supabase
     .from("folders")
     .select("*")
     .order("sort_order");
+
+  // Auto-create a default folder if none exist
+  if (!folders || folders.length === 0) {
+    const { data: created } = await supabase
+      .from("folders")
+      .insert({ name: "General", sort_order: 0 })
+      .select()
+      .single();
+
+    folders = created ? [created] : [];
+  }
 
   const { data: feeds } = await supabase
     .from("feeds")

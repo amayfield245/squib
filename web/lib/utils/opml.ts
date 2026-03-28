@@ -9,10 +9,34 @@ export interface OpmlFolder {
   feeds: OpmlFeed[];
 }
 
+function parseFeedOutline(el: Element): OpmlFeed | null {
+  const xmlUrl = el.getAttribute("xmlUrl");
+  if (!xmlUrl) return null;
+
+  return {
+    title: el.getAttribute("text") || el.getAttribute("title") || xmlUrl,
+    url: xmlUrl,
+    siteUrl: el.getAttribute("htmlUrl") || undefined,
+  };
+}
+
+function collectFeeds(parent: Element): OpmlFeed[] {
+  const feeds: OpmlFeed[] = [];
+  for (const child of Array.from(parent.children)) {
+    if (child.tagName.toLowerCase() !== "outline") continue;
+    const feed = parseFeedOutline(child);
+    if (feed) feeds.push(feed);
+  }
+  return feeds;
+}
+
 export function parseOpml(xml: string): OpmlFolder[] {
   try {
+    // Trim leading whitespace/BOM that breaks XML parsing
+    const cleaned = xml.trim().replace(/^\uFEFF/, "");
+
     const parser = new DOMParser();
-    const doc = parser.parseFromString(xml, "text/xml");
+    const doc = parser.parseFromString(cleaned, "text/xml");
 
     if (doc.querySelector("parsererror")) return [];
 
@@ -23,36 +47,34 @@ export function parseOpml(xml: string): OpmlFolder[] {
     const uncategorised: OpmlFeed[] = [];
 
     for (const outline of Array.from(body.children)) {
-      if (outline.tagName !== "outline") continue;
+      if (outline.tagName.toLowerCase() !== "outline") continue;
 
-      const xmlUrl = outline.getAttribute("xmlUrl");
+      const feed = parseFeedOutline(outline);
 
-      if (xmlUrl) {
+      if (feed) {
         // Top-level feed (no folder)
-        uncategorised.push({
-          title: outline.getAttribute("text") || outline.getAttribute("title") || xmlUrl,
-          url: xmlUrl,
-          siteUrl: outline.getAttribute("htmlUrl") || undefined,
-        });
+        uncategorised.push(feed);
       } else {
-        // Folder containing feeds
+        // Could be a folder OR a wrapper like Readwise's "Feeds" container
         const folderName =
           outline.getAttribute("text") || outline.getAttribute("title") || "Unnamed";
-        const feeds: OpmlFeed[] = [];
+        const childFeeds = collectFeeds(outline);
 
-        for (const child of Array.from(outline.children)) {
-          const childUrl = child.getAttribute("xmlUrl");
-          if (childUrl) {
-            feeds.push({
-              title: child.getAttribute("text") || child.getAttribute("title") || childUrl,
-              url: childUrl,
-              siteUrl: child.getAttribute("htmlUrl") || undefined,
-            });
-          }
+        if (childFeeds.length > 0) {
+          folders.push({ name: folderName, feeds: childFeeds });
         }
 
-        if (feeds.length > 0) {
-          folders.push({ name: folderName, feeds });
+        // Also check for nested folders (outlines within outlines that aren't feeds)
+        for (const child of Array.from(outline.children)) {
+          if (child.tagName.toLowerCase() !== "outline") continue;
+          if (child.getAttribute("xmlUrl")) continue; // already handled as feed
+
+          const subName =
+            child.getAttribute("text") || child.getAttribute("title") || "Unnamed";
+          const subFeeds = collectFeeds(child);
+          if (subFeeds.length > 0) {
+            folders.push({ name: subName, feeds: subFeeds });
+          }
         }
       }
     }

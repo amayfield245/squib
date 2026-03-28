@@ -55,6 +55,44 @@ describe("parseOpml", () => {
     const result = parseOpml("not xml at all");
     expect(result).toEqual([]);
   });
+
+  it("handles leading whitespace before xml declaration", () => {
+    const withSpace = ` <?xml version="1.0" encoding="UTF-8"?>
+<opml version="1.0">
+<head><title>My feeds</title></head>
+<body>
+<outline text="Feeds" title="Feeds">
+  <outline title="Test Feed" type="rss" xmlUrl="https://example.com/feed" />
+</outline>
+</body>
+</opml>`;
+
+    const result = parseOpml(withSpace);
+    expect(result).toHaveLength(1);
+    expect(result[0].name).toBe("Feeds");
+    expect(result[0].feeds).toHaveLength(1);
+    expect(result[0].feeds[0].title).toBe("Test Feed");
+  });
+
+  it("handles Readwise-style flat feeds in wrapper outline", () => {
+    const readwise = `<?xml version="1.0" encoding="UTF-8"?>
+<opml version="1.0">
+<head><title>My feeds</title></head>
+<body>
+<outline text="Feeds" title="Feeds">
+  <outline title="Feed One" type="rss" xmlUrl="https://example.com/one" />
+  <outline title="Feed Two" type="rss" xmlUrl="https://example.com/two" />
+</outline>
+</body>
+</opml>`;
+
+    const result = parseOpml(readwise);
+    expect(result).toHaveLength(1);
+    expect(result[0].name).toBe("Feeds");
+    expect(result[0].feeds).toHaveLength(2);
+    expect(result[0].feeds[0].title).toBe("Feed One");
+    expect(result[0].feeds[1].title).toBe("Feed Two");
+  });
 });
 
 describe("generateOpml", () => {
