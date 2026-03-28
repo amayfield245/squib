@@ -1,9 +1,8 @@
--- Enable UUID generation
-create extension if not exists "uuid-ossp";
+-- Use built-in gen_random_uuid() (pgcrypto is enabled by default on Supabase)
 
 -- Folders for organising feeds by topic
 create table folders (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   name text not null,
   sort_order integer not null default 0,
   created_at timestamptz not null default now(),
@@ -14,7 +13,7 @@ create table folders (
 create type feed_priority as enum ('must_read', 'scan', 'low');
 
 create table feeds (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   folder_id uuid not null references folders(id) on delete cascade,
   url text not null unique,
   title text not null,
@@ -33,7 +32,7 @@ create table feeds (
 create type article_status as enum ('unread', 'queued', 'read', 'archived');
 
 create table articles (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   feed_id uuid not null references feeds(id) on delete cascade,
   title text not null,
   author text,
@@ -55,7 +54,7 @@ create index idx_articles_queued on articles(status) where status = 'queued';
 
 -- Highlights on articles
 create table highlights (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   article_id uuid not null references articles(id) on delete cascade,
   text text not null,
   note text,
@@ -69,7 +68,7 @@ create index idx_highlights_article on highlights(article_id, start_offset);
 
 -- Tags (shared across articles and highlights)
 create table tags (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   name text not null unique,
   created_at timestamptz not null default now()
 );
@@ -90,7 +89,7 @@ create table highlight_tags (
 
 -- Article-level notes
 create table article_notes (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   article_id uuid not null references articles(id) on delete cascade,
   content text not null,
   created_at timestamptz not null default now(),

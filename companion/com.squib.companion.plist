@@ -14,11 +14,11 @@
     <key>EnvironmentVariables</key>
     <dict>
         <key>SUPABASE_URL</key>
-        <string>https://YOUR_PROJECT.supabase.co</string>
+        <string>https://mzizciuscgntsemtbhtz.supabase.co</string>
         <key>SUPABASE_SERVICE_ROLE_KEY</key>
-        <string>your-service-role-key-here</string>
+        <string>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im16aXpjaXVzY2dudHNlbXRiaHR6Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3NDcxMjE2MCwiZXhwIjoyMDkwMjg4MTYwfQ.EczEJn7WojL8cO49HMn_lO-aQj2vmaNMnEIh10vIozs</string>
         <key>OBSIDIAN_VAULT_PATH</key>
-        <string>/Users/antonymayfield/path-to-your-obsidian-vault</string>
+        <string>/Users/antonymayfield/Antony's Knowledge Base</string>
         <key>PATH</key>
         <string>/Users/antonymayfield/.nvm/versions/node/v22.17.1/bin:/usr/local/bin:/usr/bin:/bin</string>
     </dict>
