@@ -76,7 +76,7 @@ export default async function ReadPage({ params }: ReadPageProps) {
       </header>
 
       <ArticleReader
-        article={article}
+        article={{ ...article, scrollPosition: article.scroll_position }}
         initialHighlights={highlights}
         initialNotes={notesResult}
         initialTags={tags}

@@ -8,6 +8,8 @@ import { ArticleNotes } from "./article-notes";
 import { TagInput } from "@/components/tags/tag-input";
 import { createHighlight, getHighlights } from "@/lib/actions/highlights";
 import { addTagToArticle, removeTagFromArticle, getArticleTags } from "@/lib/actions/tags";
+import { useScrollSync } from "@/lib/hooks/use-scroll-sync";
+import { useHighlightSync } from "@/lib/hooks/use-highlights";
 
 interface ArticleReaderProps {
   article: {
@@ -18,6 +20,7 @@ interface ArticleReaderProps {
     published_at: string | null;
     url: string;
     feed: { title: string };
+    scrollPosition?: number;
   };
   initialHighlights: any[];
   initialNotes: { id: string; content: string }[];
@@ -35,6 +38,10 @@ export function ArticleReader({
   const [highlights, setHighlights] = useState(initialHighlights);
   const [tags, setTags] = useState(initialTags);
   const contentRef = useRef<HTMLDivElement>(null);
+
+  // Cross-device sync
+  useScrollSync(article.id, article.scrollPosition ?? 0);
+  useHighlightSync(article.id, refreshHighlights);
 
   const handleFontSizeChange = useCallback((size: number) => setFontSize(size), []);
   const handleLineHeightChange = useCallback((height: number) => setLineHeight(height), []);
