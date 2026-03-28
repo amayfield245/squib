@@ -1,5 +1,8 @@
 import { notFound } from "next/navigation";
 import { getArticleById, updateArticleStatus, getQueueArticles } from "@/lib/actions/articles";
+import { getHighlights } from "@/lib/actions/highlights";
+import { getArticleTags } from "@/lib/actions/tags";
+import { createClient } from "@/lib/supabase/server";
 import { ArticleReader } from "@/components/reader/article-reader";
 import Link from "next/link";
 
@@ -24,8 +27,19 @@ export default async function ReadPage({ params }: ReadPageProps) {
     await updateArticleStatus(id, "read");
   }
 
-  // Get queue for next/previous navigation
-  const queue = await getQueueArticles();
+  // Fetch highlights, notes, tags, and queue in parallel
+  const supabase = await createClient();
+  const [highlights, notesResult, tags, queue] = await Promise.all([
+    getHighlights(id),
+    supabase
+      .from("article_notes")
+      .select("*")
+      .eq("article_id", id)
+      .then(({ data }) => (data ?? []).map((n) => ({ id: n.id, content: n.content }))),
+    getArticleTags(id),
+    getQueueArticles(),
+  ]);
+
   const currentIndex = queue.findIndex((a) => a.id === id);
   const prevArticle = currentIndex > 0 ? queue[currentIndex - 1] : null;
   const nextArticle =
@@ -33,7 +47,6 @@ export default async function ReadPage({ params }: ReadPageProps) {
 
   return (
     <div className="min-h-screen">
-      {/* Minimal reading header */}
       <header className="sticky top-0 z-40 flex items-center justify-between px-4 py-2 bg-neutral-950/90 backdrop-blur-sm border-b border-neutral-800">
         <Link
           href="/triage"
@@ -45,7 +58,7 @@ export default async function ReadPage({ params }: ReadPageProps) {
           {prevArticle && (
             <Link
               href={`/read/${prevArticle.id}`}
-              className="text-sm text-neutral-500 hover:text-neutral-300 transition-colors"
+              className="text-sm text-neutral-500 hover:text-neutral-300"
             >
               Prev
             </Link>
@@ -53,7 +66,7 @@ export default async function ReadPage({ params }: ReadPageProps) {
           {nextArticle && (
             <Link
               href={`/read/${nextArticle.id}`}
-              className="text-sm text-indigo-400 hover:text-indigo-300 transition-colors"
+              className="text-sm text-indigo-400 hover:text-indigo-300"
             >
               Next
             </Link>
@@ -62,7 +75,12 @@ export default async function ReadPage({ params }: ReadPageProps) {
         <ArchiveButton articleId={id} />
       </header>
 
-      <ArticleReader article={article} />
+      <ArticleReader
+        article={article}
+        initialHighlights={highlights}
+        initialNotes={notesResult}
+        initialTags={tags}
+      />
     </div>
   );
 }
