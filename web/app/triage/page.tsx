@@ -1,19 +1,18 @@
-import { createClient } from "@/lib/supabase/server";
+import { getTriageArticles, getQueueCount } from "@/lib/actions/articles";
 import { Header } from "@/components/ui/header";
+import { TriageList } from "@/components/triage/triage-list";
 
 export default async function TriagePage() {
-  const supabase = await createClient();
-
-  const { count } = await supabase
-    .from("articles")
-    .select("*", { count: "exact", head: true })
-    .eq("status", "queued");
+  const [articles, queueCount] = await Promise.all([
+    getTriageArticles(),
+    getQueueCount(),
+  ]);
 
   return (
     <div className="min-h-screen">
-      <Header queueCount={count ?? 0} />
-      <main className="px-4 py-6">
-        <p className="text-neutral-400">Triage view — coming in Task 5</p>
+      <Header queueCount={queueCount} />
+      <main className="py-4">
+        <TriageList articles={articles} />
       </main>
     </div>
   );
